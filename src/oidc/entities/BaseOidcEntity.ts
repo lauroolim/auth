@@ -10,13 +10,13 @@ export class BaseOidcEntity {
   @PrimaryColumn()
   id: string;
 
-  @Column({ type: 'json', nullable: true })
+  @Column({ type: 'jsonb', nullable: true })
   data?: Record<string, any>;
 
-  @Column({ type: 'datetime', nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   expiresAt?: Date;
 
-  @Column({ type: 'datetime', nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   consumedAt?: Date;
 
   @CreateDateColumn()

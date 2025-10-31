@@ -5,14 +5,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { OauthModule } from './oauth/oauth.module';
 import { OidcProviderModule } from './oidc/oidc-provider.module';
+import { dataSourceOptions } from './data-source';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRoot({
-      autoLoadEntities: true,
-      logging: true,
-    }),
+    TypeOrmModule.forRoot(dataSourceOptions),
     OauthModule,
     OidcProviderModule,
   ],

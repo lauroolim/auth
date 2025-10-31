@@ -15,14 +15,10 @@ export class AuthorizationCodeService {
   }
 
   findOne(authorizationCode) {
-    return this._repo.findOneOrFail(
-      {
-        authorizationCode,
-      },
-      {
-        relations: ['client', 'user'],
-      },
-    );
+    return this._repo.findOneOrFail({
+      where: { authorizationCode },
+      relations: ['client', 'user'],
+    });
   }
 
   revoke(authorizationCode) {

@@ -14,7 +14,7 @@ export class UserService {
   ) {}
 
   findOne(id: string) {
-    return this._repo.findOneOrFail(id);
+    return this._repo.findOneBy({ id });
   }
 
   async register(dto: RegisterUserDto) {
@@ -51,10 +51,10 @@ export class UserService {
   }
 
   async authenticate(email, password) {
-    const user = await this._repo.findOneOrFail(
-      { email },
-      { select: ['email', 'hash', 'id', 'fullName'] },
-    );
+    const user = await this._repo.findOne({
+      where: { email },
+      select: ['email', 'hash', 'id', 'fullName'],
+    });
 
     if (!user || !this._compare(password, user.hash)) {
       throw new UnauthorizedException();

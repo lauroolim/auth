@@ -154,7 +154,7 @@ export class InteractionsController {
 
       grantId = await grant.save();
 
-      const consent = {} as BaseGrantableEntity;
+      const consent = {} as any;
       if (!interactionDetails.grantId) {
         // we don't have to pass grantId to consent, we're just modifying existing one
         consent.grantId = grantId;

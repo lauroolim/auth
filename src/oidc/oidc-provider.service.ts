@@ -1,18 +1,21 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Provider } from 'oidc-provider';
 import * as jwks from '../jwks.json';
 import { TypeOrmAdapter } from './adapter/typeorm-adapter.service';
 import { AccountService } from './account/account.service';
 import { ConfigService } from '@nestjs/config';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 
 @Injectable()
-export class OidcProviderService {
+export class OidcProviderService implements OnModuleInit {
   private readonly _oidc: Provider;
   private readonly _logger: Logger;
 
   constructor(
     private accountService: AccountService,
     private configService: ConfigService,
+    @InjectDataSource() private dataSource: DataSource,
   ) {
     this._logger = new Logger('OidcProviderService');
     this._oidc = new Provider(`http://localhost:3000`, {
@@ -42,6 +45,10 @@ export class OidcProviderService {
     this._oidc.on('grant.error', console.log);
     this._oidc.on('introspection.error', this._logger.log.bind(this._logger));
     this._oidc.on('revocation.error', this._logger.log.bind(this._logger));
+  }
+
+  async onModuleInit() {
+    await TypeOrmAdapter.connect(this.dataSource);
   }
 
   get oidc() {

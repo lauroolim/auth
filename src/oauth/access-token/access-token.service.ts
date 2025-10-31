@@ -15,7 +15,7 @@ export class AccessTokenService {
   }
 
   findOne(accessToken: string) {
-    return this._repo.findOneOrFail({
+    return this._repo.findOneByOrFail({
       accessToken,
     });
   }

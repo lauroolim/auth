@@ -11,11 +11,11 @@ export class ClientService {
 
   getClient(clientId: string, clientSecret?: string) {
     if (clientSecret == null) {
-      return this._repo.findOneOrFail({
+      return this._repo.findOneByOrFail({
         clientId,
       });
     }
-    return this._repo.findOneOrFail({
+    return this._repo.findOneByOrFail({
       clientId,
       clientSecret,
     });

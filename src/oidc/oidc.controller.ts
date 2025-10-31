@@ -7,7 +7,7 @@ export class OidcController {
   constructor(private _oidcProvider: OidcProviderService) {}
 
   @All('/*')
-  public mountedOidc(@Req() req: Request, @Res() res: Response): void {
+  public async mountedOidc(@Req() req: Request, @Res() res: Response): Promise<void> {
     req.url = req.originalUrl.replace('/oidc', '');
     return this._oidcProvider.oidc.callback()(req, res);
   }

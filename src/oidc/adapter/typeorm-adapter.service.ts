@@ -11,7 +11,7 @@ import { Interaction } from '../entities/Interaction.entity';
 import { ReplayDetection } from '../entities/ReplayDetection.entity';
 import { PushedAuthorizationRequest } from '../entities/PushedAuthorizationRequest.entity';
 import { Grant } from '../entities/Grant.entity';
-import { getRepository, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { BaseOidcEntity } from '../entities/BaseOidcEntity';
 import { BaseGrantableEntity } from '../entities/BaseGrantableEntity';
 
@@ -31,11 +31,16 @@ const models = new Map([
   ['Grant', Grant],
 ]);
 
+let dataSource: DataSource;
+
 export class TypeOrmAdapter {
   private model: Repository<BaseOidcEntity>;
 
   constructor(private name) {
-    this.model = getRepository(models.get(name));
+    if (!dataSource || !dataSource.isInitialized) {
+      throw new Error('DataSource not initialized');
+    }
+    this.model = dataSource.getRepository(models.get(name));
   }
 
   async upsert(id, data, expiresIn) {
@@ -52,7 +57,7 @@ export class TypeOrmAdapter {
   }
 
   async find(id: string) {
-    const found = await this.model.findOne(id);
+    const found = await this.model.findOneBy({ id });
     if (!found) return undefined;
     return {
       ...found.data,
@@ -72,7 +77,7 @@ export class TypeOrmAdapter {
   }
 
   async findByUid(uid: string) {
-    const found = await this.model.findOne({ where: { uid } });
+    const found = await this.model.findOneBy({ uid } as any);
     if (!found) return undefined;
     return {
       ...found.data,
@@ -85,16 +90,17 @@ export class TypeOrmAdapter {
   }
 
   async consume(id: string) {
-    await this.model.update(id, { consumedAt: new Date() });
+    await this.model.update(id, { consumedAt: new Date() } as any);
   }
 
   async revokeByGrantId(grantId: string) {
     await (this.model as Repository<BaseGrantableEntity>).softDelete({
       grantId,
-    });
+    } as any);
   }
 
-  static async connect() {
+  static async connect(ds: DataSource) {
+    dataSource = ds;
     return Promise.resolve(true);
   }
 }
